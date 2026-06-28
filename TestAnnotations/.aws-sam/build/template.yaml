@@ -1,0 +1,75 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: An AWS Serverless Application. This template is partially managed by
+  Amazon.Lambda.Annotations (v1.8.0.0).
+Resources:
+  DevelopersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: N
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+      TableName: developers
+      BillingMode: PAY_PER_REQUEST
+  TestAnnotationsFunctionsCreateDeveloperGenerated:
+    Type: AWS::Serverless::Function
+    Metadata:
+      SamResourceId: TestAnnotationsFunctionsCreateDeveloperGenerated
+      SyncedEventProperties:
+        RootPost:
+        - Path
+        - Method
+      SyncedEvents:
+      - RootPost
+      Tool: Amazon.Lambda.Annotations
+    Properties:
+      Runtime: dotnet10
+      CodeUri: TestAnnotationsFunctionsCreateDeveloperGenerated
+      MemorySize: 1024
+      Timeout: 30
+      Policies:
+      - AWSLambdaBasicExecutionRole
+      - AmazonDynamoDBFullAccess
+      PackageType: Zip
+      Handler: TestAnnotations::TestAnnotations.Functions_CreateDeveloper_Generated::CreateDeveloper
+      Events:
+        RootPost:
+          Type: HttpApi
+          Properties:
+            Path: /developers
+            Method: POST
+  TestAnnotationsFunctionsGetDeveloperGenerated:
+    Type: AWS::Serverless::Function
+    Metadata:
+      SamResourceId: TestAnnotationsFunctionsGetDeveloperGenerated
+      SyncedEventProperties:
+        RootGet:
+        - Path
+        - Method
+      SyncedEvents:
+      - RootGet
+      Tool: Amazon.Lambda.Annotations
+    Properties:
+      Runtime: dotnet10
+      CodeUri: TestAnnotationsFunctionsGetDeveloperGenerated
+      MemorySize: 512
+      Timeout: 30
+      Policies:
+      - AWSLambdaBasicExecutionRole
+      - AmazonDynamoDBFullAccess
+      PackageType: Zip
+      Handler: TestAnnotations::TestAnnotations.Functions_GetDeveloper_Generated::GetDeveloper
+      Events:
+        RootGet:
+          Type: HttpApi
+          Properties:
+            Path: /developers/{id}
+            Method: GET
+Outputs:
+  ApiURL:
+    Description: API endpoint URL for Prod environment
+    Value:
+      Fn::Sub: https://${ServerlessHttpApi}.execute-api.${AWS::Region}.amazonaws.com/
